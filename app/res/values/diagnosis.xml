@@ -1,0 +1,33 @@
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <string name="diagnose_title">Diagnose a problem</string>
+    <string name="diagnose_detail">Read the logs and say what most likely went wrong</string>
+    <string name="diagnose_reading">Reading what the app recorded…</string>
+    <string name="diagnose_share">Share the report</string>
+    <string name="diagnose_likely">Likely cause</string>
+    <string name="diagnose_based">Based on:</string>
+
+    <string name="diagnose_firmware">- Firmware: %1$s</string>
+    <string name="diagnose_firmware_installed">%1$s installed</string>
+    <string name="diagnose_firmware_unknown">installed, build unknown</string>
+    <string name="diagnose_firmware_missing">not installed</string>
+    <string name="diagnose_limit">- Child process limit: %1$s</string>
+    <string name="diagnose_gpu">- GPU: %1$s</string>
+    <string name="diagnose_probe">- GPU check: %1$s</string>
+    <string name="diagnose_host">- GPU host: %1$s</string>
+    <string name="diagnose_exit">- Last failure: %1$s on %2$s, iDroid %3$s</string>
+    <string name="diagnose_no_exit">- Last failure: none recorded</string>
+    <string name="diagnose_why">- The log\'s last word: %1$s</string>
+    <string name="diagnose_crashes">- Guest app crashes in the log: %1$d</string>
+
+    <string name="diagnose_no_firmware">The firmware for %1$s is not installed, so there is nothing to start. Run this system\'s setup.</string>
+    <string name="diagnose_stale">The last failure was recorded on %1$s with iDroid %2$s, and this install is %3$s on %4$s: the report is from another version, so treat it as a lead and not this boot\'s cause.</string>
+    <string name="diagnose_phantom">Android most likely stopped the system itself: its process ended with SIGKILL (status 137) while Android\'s phantom-process limit was on. Android 12 and later end an app\'s children beyond 32; lifting the limit is Setup\'s child-process step.</string>
+    <string name="diagnose_launch_failed">The system\'s kernel never started (a launch failure), so nothing ran. A missing or unreadable firmware, or a GPU the host cannot use, is the usual reason.</string>
+    <string name="diagnose_gpu_lost">The GPU\'s driver lost the device while drawing (%1$s): the system keeps running but the picture stops. This is the freeze in KNOWN-ISSUES; another driver, or CPU rendering, is the way round it.</string>
+    <string name="diagnose_gpu_floor">This GPU cannot run the runtime this build needs: %1$s. CPU rendering is the only way on this device.</string>
+    <string name="diagnose_ended">The system ended by itself: %1$s (status %2$d after %3$d s).</string>
+    <string name="diagnose_mismatch">Nothing failed, but the installed firmware is build %1$s and this version of iDroid prepares %2$s: a root prepared by an older version does not get the fixes, so prepare this system\'s firmware again.</string>
+    <string name="diagnose_app_crashes">No system failure is recorded. %1$d guest app crashes are in the log; the newest is %2$s (%3$s).</string>
+    <string name="diagnose_none">No failure is recorded and the logs name no cause. The report holds everything the app keeps: share it with the issue.</string>
+</resources>

@@ -45,6 +45,9 @@ final class LogShare {
         return archive(LogProvider.dir(c), out -> {
             Device guest = Device.current(c);
             File home = guest.home(c);
+            text(out, "diagnosis.txt", "Collected " + new Date() + "\n\n" + Diagnosis.text(c)
+                    + "\n\nThe rest of this archive is the raw material: device.txt, the logs,"
+                    + " logcat and the guest's crash reports.\n");
             text(out, "device.txt", "Collected " + new Date() + "\n\n" + SettingsActivity.device(c)
                     + ThermalSnapshot.describe(new File("/sys"), thermalStatus(c)) + "\n"
                     + "- Saved IPv4 default route: " + NetworkSummary.ipv4(new File(home, "network-v4"))

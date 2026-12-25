@@ -46,6 +46,32 @@ final class ExitReport {
                 ExitSummary.category(Kernel.why(c)));
     }
 
+    /** The stored failure as it is, for Diagnosis: null when nothing is stored or unreadable. */
+    static final class Record {
+        final String version, system, time;
+        final int code, category;
+        final long seconds;
+
+        Record(SharedPreferences p) {
+            version = p.getString("version", "");
+            system = p.getString("system", "");
+            time = p.getString("time", "");
+            code = p.getInt("code", 0);
+            category = p.getInt("category", 0);
+            seconds = p.getLong("seconds", 0);
+        }
+    }
+
+    /** The stored failure, or null. The caller decides whether it is a failure at all. */
+    static synchronized Record record(Context c) {
+        try {
+            SharedPreferences p = prefs(c);
+            return p.getString(KEY, null) == null ? null : new Record(p);
+        } catch (RuntimeException ignored) {
+            return null; // An unreadable preference must not stop a report.
+        }
+    }
+
     private static SharedPreferences prefs(Context c) {
         return c.getSharedPreferences("guest-exit", Context.MODE_PRIVATE);
     }
