@@ -71,6 +71,99 @@
             <!-- A long press on the app's icon: the settings. -->
             <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
         </activity>
+        <!-- A launcher icon for each system (SystemIcons): a tap opens that device whatever the
+             app was, instead of the app and its Device page (SystemEntry). The manifest keeps
+             them off; the setting turns on those whose system is installed. -->
+        <activity
+            android:name=".SystemPhoneActivity"
+            android:exported="true"
+            android:enabled="false"
+            android:label="@string/system_icon_phone"
+            android:icon="@mipmap/ic_launcher_system_phone"
+            android:theme="@style/Theme.Idroid"
+            android:taskAffinity=""
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|keyboardHidden|keyboard|navigation|uiMode|locale|layoutDirection|fontScale"
+            android:excludeFromRecents="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <activity
+            android:name=".SystemPadActivity"
+            android:exported="true"
+            android:enabled="false"
+            android:label="@string/system_icon_pad"
+            android:icon="@mipmap/ic_launcher_system_pad"
+            android:theme="@style/Theme.Idroid"
+            android:taskAffinity=""
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|keyboardHidden|keyboard|navigation|uiMode|locale|layoutDirection|fontScale"
+            android:excludeFromRecents="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <activity
+            android:name=".SystemMacActivity"
+            android:exported="true"
+            android:enabled="false"
+            android:label="@string/system_icon_mac"
+            android:icon="@mipmap/ic_launcher_system_mac"
+            android:theme="@style/Theme.Idroid"
+            android:taskAffinity=""
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|keyboardHidden|keyboard|navigation|uiMode|locale|layoutDirection|fontScale"
+            android:excludeFromRecents="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <activity
+            android:name=".SystemWatchActivity"
+            android:exported="true"
+            android:enabled="false"
+            android:label="@string/system_icon_watch"
+            android:icon="@mipmap/ic_launcher_system_watch"
+            android:theme="@style/Theme.Idroid"
+            android:taskAffinity=""
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|keyboardHidden|keyboard|navigation|uiMode|locale|layoutDirection|fontScale"
+            android:excludeFromRecents="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <activity
+            android:name=".SystemTvActivity"
+            android:exported="true"
+            android:enabled="false"
+            android:label="@string/system_icon_tv"
+            android:icon="@mipmap/ic_launcher_system_tv"
+            android:theme="@style/Theme.Idroid"
+            android:taskAffinity=""
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|keyboardHidden|keyboard|navigation|uiMode|locale|layoutDirection|fontScale"
+            android:excludeFromRecents="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <activity
+            android:name=".SystemHomeViewActivity"
+            android:exported="true"
+            android:enabled="false"
+            android:label="@string/system_icon_homeview"
+            android:icon="@mipmap/ic_launcher_system_homeview"
+            android:theme="@style/Theme.Idroid"
+            android:taskAffinity=""
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|keyboardHidden|keyboard|navigation|uiMode|locale|layoutDirection|fontScale"
+            android:excludeFromRecents="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
         <!-- Keep the watch's process-local kernel, display and link state separate from iOS. -->
         <activity
             android:name=".WatchActivity"
