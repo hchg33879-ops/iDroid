@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- The launcher icon for the Apple Watch (SystemIcons): its device, in the app icon's green, on the
+     app icon's black. Drawn in the 108 dp of an adaptive icon's foreground, inside the 72 dp
+     a mask leaves. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:translateX="27.6"
+        android:translateY="27.6"
+        android:scaleX="2.2"
+        android:scaleY="2.2">
+        <path
+            android:fillColor="#00000000"
+            android:strokeColor="#3DDC84"
+            android:strokeWidth="1.9"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:pathData="M7.8,6.8h8.4a1.7,1.7 0 0,1 1.7,1.7v6.9a1.7,1.7 0 0,1 -1.7,1.7H7.8a1.7,1.7 0 0,1 -1.7,-1.7V8.5a1.7,1.7 0 0,1 1.7,-1.7z" />
+        <path
+            android:fillColor="#00000000"
+            android:strokeColor="#3DDC84"
+            android:strokeWidth="1.9"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:pathData="M9.2,6.8l0.7,-3.6h4.2l0.7,3.6" />
+        <path
+            android:fillColor="#00000000"
+            android:strokeColor="#3DDC84"
+            android:strokeWidth="1.9"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:pathData="M9.2,17.2l0.7,3.6h4.2l0.7,-3.6" />
+    </group>
+</vector>

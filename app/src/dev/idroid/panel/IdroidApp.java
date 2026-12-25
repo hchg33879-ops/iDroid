@@ -7,8 +7,9 @@ import android.content.Context;
 import android.content.res.Resources;
 
 /**
- * Gives the application context the language chosen in Settings (AppLanguage) and starts the
- * optional privilege backend listener without blocking startup.
+ * Gives the application context the language chosen in Settings (AppLanguage), starts the
+ * optional privilege backend listener without blocking startup, and keeps the launcher's icons
+ * for the systems in step with what is installed.
  */
 public final class IdroidApp extends Application {
     private volatile String localizedTag = "";
@@ -18,6 +19,9 @@ public final class IdroidApp extends Application {
     public void onCreate() {
         super.onCreate();
         HostPrivilege.init(this);
+        // The launcher's icons for the systems (SystemIcons): a system installed, or deleted,
+        // while the app was closed leaves the list it last set.
+        SystemIcons.sync(this);
     }
 
     @Override

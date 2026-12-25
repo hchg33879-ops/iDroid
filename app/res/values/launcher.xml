@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <!-- The launcher's icons for the systems (SystemIcons): one per device, named as the
+         Device page's rows name them. -->
+    <string name="system_icon_phone">iPhone</string>
+    <string name="system_icon_pad">iPad</string>
+    <string name="system_icon_mac">Mac</string>
+    <string name="system_icon_watch">Apple Watch</string>
+    <string name="system_icon_tv">Apple TV</string>
+    <string name="system_icon_homeview">HomeView</string>
+    <string name="system_icon_opening">Opening %1$s…</string>
+
+    <string name="system_icons">Home screen icons</string>
+    <string name="system_icons_detail">An icon for each installed system, which opens it</string>
+    <string name="system_icons_note">The launcher may take a moment to show a new icon. A system without its firmware has none, and deleting a system removes its icon.</string>
+</resources>

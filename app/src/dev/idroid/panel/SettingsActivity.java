@@ -908,6 +908,9 @@ public final class SettingsActivity extends Activity {
         indexSetting(R.string.settings_advanced,
                 "advanced serial download connection 高级 序列号 下载 连接", Page.DEVICE,
                 R.drawable.ic_ui_home_device, grey);
+        indexSetting(R.string.system_icons,
+                "launcher icon shortcut home screen 桌面 图标 快捷方式 主页", Page.DEVICE,
+                R.drawable.ic_ui_home_display, grey);
         for (Device d : Device.listed()) {
             searchIndex.add(new SearchEntry(d.name, pageCategory(Page.DEVICE),
                     d.system + " " + d.version, "device system 系统 设备 切换 " + d.name + " " + d.system,
@@ -1437,6 +1440,14 @@ public final class SettingsActivity extends Activity {
             String detail = d.system + " " + d.version + (now ? " · " + getString(R.string.settings_device_current) : "");
             row(g, d.name, detail, v -> { if (!now) switchTo(d); });
         }
+        // An icon of its own for each system (SystemIcons): the same switch on every device,
+        // since it is the other devices' icons that make it worth having.
+        ui.switchRow(g, getString(R.string.system_icons), getString(R.string.system_icons_detail),
+                SystemIcons.on(this), (button, checked) -> {
+                    SystemIcons.set(this, checked);
+                    button.post(this::render);
+                });
+        ui.footer(g, getString(R.string.system_icons_note));
         if ((current == Device.PHONE && current.installed(this)) || current == Device.WATCH) g = group(null);
         if (current == Device.PHONE && current.installed(this))
             row(g, getString(R.string.safe_start), getString(R.string.safe_detail), v -> safeStart());
