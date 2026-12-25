@@ -1305,6 +1305,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        IdroidWidget.refresh(this);  // what the widget says changed while the app was away
         if (!isFinishing() && (AppLanguage.needsRefresh(this)
                 || appliedThemeMode != ThemePrefs.mode(this))) {
             if (pendingQuickActions) {

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <string name="widget_label">System state</string>
+    <string name="widget_description">Which system is selected, and whether it is running.</string>
+    <string name="widget_no_system">No system installed</string>
+    <string name="widget_running">Running</string>
+    <string name="widget_stopped">Not running</string>
+</resources>
