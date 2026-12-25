@@ -420,5 +420,6 @@ enum Device {
             return;
         }
         current = d;
+        IdroidWidget.refresh(c);  // the widget says which system the app is on
     }
 }

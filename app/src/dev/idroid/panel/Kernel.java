@@ -418,6 +418,7 @@ final class Kernel {
             activeMacPanelSpec = macPanelSpec;
             saveMacPanelSpec(c, macPanelSpec);
             Log.i(TAG, "booted: " + ikernel);
+            IdroidWidget.refresh(c);  // the system the widget says is running answers now
             BatteryLink.poke();
             TorchLink.poke();
             if (device.wifiBridge()) {
