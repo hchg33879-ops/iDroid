@@ -1315,6 +1315,9 @@ public class MainActivity extends Activity {
             return;
         }
         resumed = true;
+        // The GPU's host ending under a running iOS leaves the picture stopped: say so
+        // (Gpu.watch recorded it) the first time the app is in front after it.
+        GpuFailure.checkAndShow(this);
         refreshPowerState();
         bluetooth.focus(hasWindowFocus() && !isInPictureInPictureMode());
         syncGuestDisplay();
