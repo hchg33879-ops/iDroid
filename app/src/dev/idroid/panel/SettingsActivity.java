@@ -46,7 +46,7 @@ import java.util.List;
  * own (AndroidManifest.xml), so that opening it leaves iOS's where it is.
  */
 public final class SettingsActivity extends Activity {
-    private enum Page { MAIN, DEVICE, DISPLAY, CONTROLS, APPS, HARDWARE, LANGUAGE, SUPPORT, ABOUT, LICENSES, TEXT, MAC_DESKTOP }
+    private enum Page { MAIN, DEVICE, STORAGE, DISPLAY, CONTROLS, APPS, HARDWARE, LANGUAGE, SUPPORT, ABOUT, LICENSES, TEXT, MAC_DESKTOP }
 
     private Ui ui;
     private int WHITE, GREY, GREEN, RED;  // the palette (Ui), under the names the code reads
@@ -74,6 +74,10 @@ public final class SettingsActivity extends Activity {
     private boolean showDesktopSetup;
     private boolean resumedOnce;
     private boolean micEnabled, cellularGranted;
+    private java.util.List<StorageUse.Use> storageDevices;  // what the storage page measured, null until it has
+    private long storageTrash;
+    private boolean storageMeasuring;
+    private int storageGeneration;  // a measurement a newer page replaced is dropped
     private boolean restartingMac;
     private android.animation.ValueAnimator revealAnim;
     private View revealTarget;
@@ -519,6 +523,7 @@ public final class SettingsActivity extends Activity {
         switch (page) {
             case MAIN: main(); break;
             case DEVICE: device(); break;
+            case STORAGE: storage(); break;
             case DISPLAY: display(); break;
             case CONTROLS: controls(); break;
             case APPS: apps(); break;
@@ -941,6 +946,9 @@ public final class SettingsActivity extends Activity {
                         R.drawable.ic_ui_home_device, grey);
             }
         }
+        indexSetting(R.string.settings_storage,
+                "storage space free disk size delete trash download firmware 存储 空间 删除 下载 固件", Page.DEVICE,
+                R.drawable.ic_ui_home_storage, grey);
         boolean anyInstalled = false;
         for (Device d : Device.listed()) anyInstalled |= d.installed(this);
         if (anyInstalled) {
@@ -1516,9 +1524,149 @@ public final class SettingsActivity extends Activity {
         }
         boolean installed = false;
         for (Device d : Device.listed()) installed |= d.installed(this);
+        LinearLayout storageGroup = group(null);
+        row(storageGroup, getString(R.string.settings_storage),
+                getString(R.string.storage_free_detail, Setup.bytes(Setup.freeStorage(this)),
+                        Setup.bytes(StorageUse.total(this))),
+                v -> go(Page.STORAGE));
         if (installed)
-            row(group(null), getString(R.string.settings_delete_system), getString(R.string.settings_delete_system_detail),
+            row(storageGroup, getString(R.string.settings_delete_system), getString(R.string.settings_delete_system_detail),
                     v -> deleteSystem());
+    }
+
+    /**
+     * What the systems and their leftovers take, and the ways to take some of it back without
+     * deleting the system that runs (Settings → Device → Delete a system does that, after
+     * asking). The sizes are measured off the main thread: a walk over gigabytes takes a while.
+     */
+    private void storage() {
+        title.setText(R.string.settings_storage);
+        if (storageDevices == null && !storageMeasuring) measureStorage();
+        LinearLayout g = group(null);
+        row(g, getString(R.string.storage_free),
+                getString(R.string.storage_free_detail, Setup.bytes(Setup.freeStorage(this)),
+                        Setup.bytes(StorageUse.total(this))), null);
+        LinearLayout systems = group(getString(R.string.storage_systems));
+        if (storageDevices == null) {
+            row(systems, getString(R.string.storage_measuring), null, null);
+        } else if (storageDevices.isEmpty()) {
+            row(systems, getString(R.string.storage_nothing), null, null);
+        } else {
+            for (StorageUse.Use use : storageDevices) {
+                String detail = Setup.bytes(use.total()) + " · " + getString(use.installed
+                        ? R.string.storage_installed : R.string.storage_download_only);
+                row(systems, use.device.name + " · " + use.device.system + " " + use.device.version,
+                        detail, v -> storageActions(use));
+            }
+        }
+        if (storageTrash > 0) {
+            LinearLayout trash = group(getString(R.string.storage_deleted));
+            row(trash, getString(R.string.storage_deleted_row),
+                    getString(R.string.storage_deleted_detail, Setup.bytes(storageTrash)),
+                    v -> finishDeleting(null));
+        }
+        Device current = Device.current(this);
+        if (current.installed(this)) paragraph(getString(R.string.storage_running, current.name));
+    }
+
+    /** The sizes the storage page shows, walked in the background; the page says so meanwhile. */
+    private void measureStorage() {
+        storageMeasuring = true;
+        final int generation = ++storageGeneration;
+        final android.content.Context app = getApplicationContext();
+        new Thread(() -> {
+            java.util.List<StorageUse.Use> devices = StorageUse.devices(app);
+            long trash = StorageUse.trash(app);
+            runOnUiThread(() -> {
+                if (generation != storageGeneration) return;
+                storageMeasuring = false;
+                storageDevices = devices;
+                storageTrash = trash;
+                if (!isFinishing() && !isDestroyed() && page == Page.STORAGE) render();
+            });
+        }, "storage").start();
+    }
+
+    /** What one device's share offers to free, never the system that runs. */
+    private void storageActions(StorageUse.Use use) {
+        java.util.List<String> items = new java.util.ArrayList<>();
+        java.util.List<Runnable> actions = new java.util.ArrayList<>();
+        if (use.unfinished > 0) {
+            items.add(getString(R.string.storage_discard_unfinished, Setup.bytes(use.unfinished)));
+            actions.add(() -> confirmDiscard(use));
+        }
+        if (use.download > 0) {
+            items.add(getString(R.string.storage_delete_download, Setup.bytes(use.download)));
+            actions.add(() -> confirmDeleteDownload(use));
+        }
+        if (use.installed && use.device != Device.current(this)) {
+            items.add(getString(R.string.storage_delete_system));
+            actions.add(() -> confirmDelete(use.device));
+        }
+        if (items.isEmpty()) {
+            android.widget.Toast.makeText(this, R.string.storage_nothing_to_free, android.widget.Toast.LENGTH_LONG).show();
+            return;
+        }
+        Dialogs.builder(this)
+                .setTitle(getString(R.string.storage_actions, use.device.name))
+                .setItems(items.toArray(new String[0]), (dialog, which) -> actions.get(which).run())
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    private void confirmDiscard(StorageUse.Use use) {
+        if (storageBusy()) return;
+        Dialogs.danger(Dialogs.builder(this)
+                .setTitle(R.string.storage_discard_confirm)
+                .setMessage(getString(R.string.storage_discard_detail, Setup.bytes(use.unfinished), use.device.name))
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(R.string.storage_free_action, (dialog, which) -> free(use, false))
+                .show());
+    }
+
+    private void confirmDeleteDownload(StorageUse.Use use) {
+        if (storageBusy()) return;
+        Dialogs.danger(Dialogs.builder(this)
+                .setTitle(R.string.storage_download_confirm)
+                .setMessage(getString(R.string.storage_download_detail, Setup.bytes(use.download), use.device.name)
+                        + "\n\n" + getString(use.installed
+                        ? R.string.storage_download_installed : R.string.storage_download_setup))
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(R.string.storage_free_action, (dialog, which) -> free(use, true))
+                .show());
+    }
+
+    /** Frees what a device's row offers, off the main thread, and measures the storage again. */
+    private void free(StorageUse.Use use, boolean download) {
+        if (storageBusy()) return;
+        final android.content.Context app = getApplicationContext();
+        new Thread(() -> {
+            long before = Setup.freeStorage(app);
+            boolean ok = download ? StorageUse.deleteDownload(app, use.device)
+                    : StorageUse.discardUnfinished(app, use.device);
+            long freed = Math.max(0, Setup.freeStorage(app) - before);
+            runOnUiThread(() -> {
+                android.widget.Toast.makeText(this, ok
+                                ? getString(R.string.storage_freed, Setup.bytes(freed))
+                                : getString(R.string.storage_free_failed),
+                        android.widget.Toast.LENGTH_LONG).show();
+                storageDevices = null;
+                if (!isFinishing() && !isDestroyed() && page == Page.STORAGE) render();
+            });
+        }, "free storage").start();
+    }
+
+    /** Whether a download or an install is under way: what it writes is not storage to reclaim. */
+    private boolean storageBusy() {
+        if (DownloadService.running()) {
+            android.widget.Toast.makeText(this, R.string.settings_device_busy, android.widget.Toast.LENGTH_LONG).show();
+            return true;
+        }
+        if (Installer.busy()) {
+            android.widget.Toast.makeText(this, Installer.busyMessage(), android.widget.Toast.LENGTH_LONG).show();
+            return true;
+        }
+        return false;
     }
 
     /** Fetches the bootstrap and Sileo from their projects; the setting goes on when both are there. */
@@ -2538,6 +2686,9 @@ public final class SettingsActivity extends Activity {
                         : gone ? app.getString(R.string.settings_delete_system_done, Setup.bytes(freed))
                         : app.getString(R.string.settings_delete_system_failed);
                 android.widget.Toast.makeText(app, said, android.widget.Toast.LENGTH_LONG).show();
+                // The storage page showed the trash's size: measure it again with the trash gone.
+                storageDevices = null;
+                if (!isFinishing() && !isDestroyed() && page == Page.STORAGE) render();
             });
         }, "delete system files").start();
     }

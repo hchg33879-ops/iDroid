@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <string name="settings_storage">Storage</string>
+    <string name="storage_free">Free space</string>
+    <string name="storage_free_detail">%1$s free of %2$s</string>
+    <string name="storage_systems">Systems</string>
+    <string name="storage_measuring">Measuring what is on the storage…</string>
+    <string name="storage_nothing">No system or download is on the storage.</string>
+    <string name="storage_installed">installed</string>
+    <string name="storage_download_only">download only</string>
+    <string name="storage_actions">Free storage on %1$s</string>
+    <string name="storage_discard_unfinished">Discard an unfinished installation (%1$s)</string>
+    <string name="storage_delete_download">Delete the firmware download (%1$s)</string>
+    <string name="storage_delete_system">Delete the system and its data</string>
+    <string name="storage_nothing_to_free">Nothing here can be freed without deleting the system.</string>
+    <string name="storage_deleted">Deleted systems</string>
+    <string name="storage_deleted_row">Finish deleting</string>
+    <string name="storage_deleted_detail">%1$s moved aside and not deleted yet</string>
+    <string name="storage_running">%1$s is running, so its own storage is left alone here. Settings → Device → Delete a system deletes it, after asking.</string>
+    <string name="storage_discard_confirm">Discard the unfinished installation?</string>
+    <string name="storage_discard_detail">%1$s of an installation on %2$s that stopped before it replaced the system. The installed system stays as it is; the next install starts again.</string>
+    <string name="storage_download_confirm">Delete the downloaded firmware?</string>
+    <string name="storage_download_detail">%1$s downloaded for %2$s.</string>
+    <string name="storage_download_installed">The installed system stays as it is. A reinstall downloads it again.</string>
+    <string name="storage_download_setup">Its system is not installed: its setup downloads it again.</string>
+    <string name="storage_free_action">Free</string>
+    <string name="storage_freed">%1$s freed.</string>
+    <string name="storage_free_failed">Could not free that storage.</string>
+</resources>

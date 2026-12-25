@@ -184,10 +184,14 @@ enum Device {
 
     /** Where this device's root, firmware and logs are. */
     File home(Context c) {
-        if (subdirectory == null) return c.getFilesDir();
-        File d = new File(c.getFilesDir(), subdirectory);
+        File d = homePath(c);
         d.mkdirs();
         return d;
+    }
+
+    /** Where they would be, whether or not this device has anything there: measuring a size makes no directory. */
+    File homePath(Context c) {
+        return subdirectory == null ? c.getFilesDir() : new File(c.getFilesDir(), subdirectory);
     }
 
     /**
