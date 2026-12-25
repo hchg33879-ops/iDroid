@@ -592,6 +592,11 @@ public final class SetupActivity extends Activity {
                         : color == RED ? Ui.Verdict.ERROR : Ui.Verdict.WARN);
         boolean unsupported = blocked && gpu != Gpu.Probe.FAILED;
         if (unsupported) sayWhatChanged();
+        if (unsupported && gpu == Gpu.Probe.REFUSED) {
+            // The probe's own list (Gpu.lacks): the capability, not just the verdict.
+            String lacks = Gpu.lacks(this);
+            if (!lacks.isEmpty()) text(body, getString(R.string.gpu_lacks, lacks), 14, GREY);
+        }
         if (gpu == Gpu.Probe.NO_HOST || gpu == Gpu.Probe.REFUSED || gpu == Gpu.Probe.FAILED) {
             if (unsupported) text(body, getString(R.string.gpu_required_report), 14, GREY);
             else if (allowed && Device.current(this) == Device.PHONE)

@@ -165,6 +165,10 @@ final class Gpu {
         }
     }
 
+    /** The host drawing iOS now, and the driver it took: watched for ending under a running iOS. */
+    private static volatile Process running;
+    private static volatile String runningDriver;
+
     /** The user's choice to have iOS drawn on the CPU where the GPU cannot draw for it. */
     private static final String CPU_PREF = "cpu_rendering";
 
@@ -266,6 +270,7 @@ final class Gpu {
                     Probe probe = a.effectiveProbe(policy.device, policy.appsOnly, log, from);
                     Log.i(TAG, "the GPU's host is up (" + a.name() + ", " + probe + ")");
                     remember(c, home, a, policy.driver, !timedOut);
+                    watch(c, home, p, a.name());
                     if (beforeOptions != null && !prepDone) {
                         beforeOptions.run();
                         prepDone = true;
@@ -769,6 +774,93 @@ final class Gpu {
     }
 
     /** The probe's own log, kept short enough to read and paste from the setup screen. */
+    /**
+     * Watches the host that draws iOS now: when it ends while iOS still answers its panel, the
+     * picture has stopped changing and nothing has said why. Its end is recorded for
+     * MainActivity (GpuFailure), which says it once the app is back in front. A host this app
+     * ends itself (a shutdown, a switch, the next boot) leaves no report: the guest goes with
+     * it, so nothing answers the panel a moment later.
+     */
+    private static void watch(Context c, File home, Process host, String driver) {
+        final Context app = c.getApplicationContext();
+        final Device device = Device.current(c);
+        running = host;
+        runningDriver = driver;
+        final File log = new File(home, "gpu-host.log");
+        new Thread(() -> {
+            try {
+                host.waitFor();
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                return;
+            }
+            if (host != running) return;  // a later boot's host took over
+            running = null;
+            android.os.SystemClock.sleep(700);  // a shutdown's own end, not this
+            if (Device.current(app) != device || !Kernel.panelAnswers(app)) return;
+            Log.w(TAG, "the GPU's host ended (status " + host.exitValue() + ") under a running " + device.system);
+            GpuFailure.record(app, host.exitValue(), driver, tail(log));
+        }, "gpu-host-exit").start();
+    }
+
+    /**
+     * What the host's log says last about a failure: the lines that name one (a Vulkan error, a
+     * lost device, an abort), a few of them, cut to what a dialog can show. Empty when the log
+     * says nothing of the kind.
+     */
+    private static String tail(File log) {
+        String all;
+        try (RandomAccessFile r = new RandomAccessFile(log, "r")) {
+            long from = Math.max(0, r.length() - 16384);
+            byte[] b = new byte[(int) (r.length() - from)];
+            r.seek(from);
+            r.readFully(b);
+            all = new String(b, java.nio.charset.StandardCharsets.UTF_8);
+        } catch (IOException e) {
+            return "";
+        }
+        StringBuilder kept = new StringBuilder();
+        for (String line : all.split("\n")) {
+            line = line.trim();
+            if (!(line.contains("ERROR") || line.contains("VK_ERROR") || line.contains("vkQueueSubmit")
+                    || line.contains("lost") || line.contains("abort") || line.contains("SIGSEGV")
+                    || line.contains("device lost"))) continue;
+            if (kept.length() > 0) kept.append('\n');
+            kept.append(line.length() > 200 ? line.substring(0, 199) + "\u2026" : line);
+            if (kept.length() > 900) break;
+        }
+        return kept.toString();
+    }
+
+    /**
+     * What the probe's log says this device lacks, when it says it: the runtime floor's list
+     * ("the device is below the runtime floor: it lacks shaderOutputViewportIndex"). The message
+     * a refused device gets names it, instead of only saying that it is not supported. Empty
+     * when the log does not say.
+     */
+    static String lacks(Context c) {
+        File log = new File(Kernel.home(c), "gpu-probe.log");
+        String all;
+        try (RandomAccessFile r = new RandomAccessFile(log, "r")) {
+            byte[] b = new byte[(int) Math.min(r.length(), 65536)];
+            r.readFully(b);
+            all = new String(b, java.nio.charset.StandardCharsets.UTF_8);
+        } catch (IOException e) {
+            return "";
+        }
+        String said = "";
+        for (String line : all.split("\n")) {
+            int at = line.indexOf(FLOOR);
+            if (at < 0) at = line.indexOf(FLOOR_ALT);
+            if (at < 0) continue;
+            int lacks = line.indexOf("lacks", at);
+            if (lacks < 0) continue;
+            said = line.substring(lacks + 5).trim();
+        }
+        if (said.length() > 200) said = said.substring(0, 199) + "\u2026";
+        return said;
+    }
+
     static String probeDetail(Context c, Probe outcome) {
         StringBuilder detail = new StringBuilder();
         // NO_HOST did not run the host or replace a log left by an earlier probe.

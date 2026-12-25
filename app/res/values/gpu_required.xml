@@ -16,4 +16,11 @@
     <string name="settings_cpu_rendering">Allow CPU fallback (unsupported)</string>
     <string name="settings_cpu_rendering_detail">If GPU rendering is unavailable, iOS can start using the CPU. CPU rendering is slow and may cause display issues.</string>
     <string name="settings_cpu_rendering_lighter">When the CPU renders the iPhone screen, iOS uses 2× resolution and turns on Reduce Transparency. Changes apply at the next iPhone boot.</string>
+    <string name="gpu_lacks">It lacks %1$s, which the runtime asks for.</string>
+    <string name="gpu_stopped_title">The GPU stopped drawing iOS</string>
+    <string name="gpu_stopped_body">The GPU\'s host ended (status %1$d) while iOS was still running, so the picture stopped changing.\n\n%2$s</string>
+    <string name="gpu_stopped_no_detail">Its log says nothing more.</string>
+    <string name="gpu_stopped_short">The picture stopped changing</string>
+    <string name="gpu_stopped_channel">GPU</string>
+    <string name="gpu_stopped_share">Share details</string>
 </resources>
