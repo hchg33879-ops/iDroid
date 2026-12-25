@@ -83,7 +83,10 @@ jobs:
 
   ios:
     needs: ios-kept
-    if: needs.ios-kept.outputs.hit != 'true'
+    # Not run in this fork, which has no Mac runner: the parts the Mac makes are kept in
+    # ci-ios-parts/ios.tar, from the last Mac build of these same sources (the same guest/,
+    # scripts, gpu/ trees as f69c6141), and `build` takes them from there below.
+    if: false
     runs-on: xcode-27
     timeout-minutes: 30
     steps:
@@ -165,11 +168,12 @@ jobs:
         with:
           path: build/ios
           key: ${{ needs.ios-kept.outputs.key }}
-      - uses: actions/download-artifact@v8
+      - name: Kept iOS parts (the last Mac build's, kept in this fork)
         if: steps.kept.outputs.cache-hit != 'true'
-        with:
-          name: ios
-          path: build/ios
+        run: |
+          mkdir -p build/ios
+          cp ci-ios-parts/ios.tar build/ios/ios.tar
+          ls -l build/ios
       - uses: actions/cache/save@v6
         if: steps.kept.outputs.cache-hit != 'true'
         with:
