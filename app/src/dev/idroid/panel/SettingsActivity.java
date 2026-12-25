@@ -226,7 +226,7 @@ public final class SettingsActivity extends Activity {
         if (crashes != null) crashes.dismiss();
         super.onStop();
     }
-    private static boolean checking, collecting, shuttingDown;
+    private static boolean checking, collecting, diagnosing, shuttingDown;
     private static java.lang.ref.WeakReference<SettingsActivity> resumedInstance =
             new java.lang.ref.WeakReference<>(null);
     // The channel and outcome of the latest update check, kept beside the guard so a newly
@@ -1336,6 +1336,9 @@ public final class SettingsActivity extends Activity {
         indexSetting(R.string.logs_text,
                 "text logs preview 文本 日志 预览", Page.SUPPORT,
                 R.drawable.ic_ui_home_diagnostics, cyan);
+        indexSetting(R.string.diagnose_title,
+                "diagnose diagnose a problem likely cause 诊断 原因 日志", Page.SUPPORT,
+                R.drawable.ic_ui_home_diagnostics, cyan);
         if (ios) {
             indexSetting(R.string.rebuild_icons,
                     "rebuild repair icons cache wrong placeholders 重建 修复 图标 缓存", Page.SUPPORT,
@@ -1962,6 +1965,7 @@ public final class SettingsActivity extends Activity {
         logsDetail = ui.row(g, getString(R.string.settings_logs), getString(R.string.settings_logs_detail),
                 R.string.settings_logs_help, v -> shareLogs());
         row(g, getString(R.string.logs_text), getString(R.string.logs_text_detail), v -> previewLogs());
+        row(g, getString(R.string.diagnose_title), getString(R.string.diagnose_detail), v -> diagnose());
         if (collecting || logsFinished) applyLogsResult(logsDetail);
         g = group(getString(R.string.settings_developer_diagnostics));
         if (current.ios()) {
@@ -3520,6 +3524,32 @@ public final class SettingsActivity extends Activity {
                                 LogShare.shareSummary(this, editor.getText().toString())).show();
             });
         }, "log-preview").start();
+    }
+
+    /**
+     * What most likely went wrong (Diagnosis), read off the thread, then offered: the share
+     * button makes the archive the app already makes (LogShare), which carries the same text
+     * as diagnosis.txt, so nothing is collected twice.
+     */
+    private void diagnose() {
+        if (diagnosing) return;
+        diagnosing = true;
+        final String model = Device.current(this).model;
+        final android.content.Context app = getApplicationContext();
+        Dialogs.Modal dialog = Dialogs.builder(this).setTitle(R.string.diagnose_title)
+                .setMessage(R.string.diagnose_reading)
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(R.string.diagnose_share, (d, w) -> shareLogs())
+                .show();
+        new Thread(() -> {
+            String text = Diagnosis.text(app);
+            runOnUiThread(() -> {
+                diagnosing = false;
+                if (isFinishing() || isDestroyed() || !dialog.isShowing()) return;
+                if (!model.equals(Device.current(app).model)) { dialog.dismiss(); return; }
+                dialog.setMessage(text);
+            });
+        }, "diagnosis").start();
     }
 
     /** The logs in an archive (LogShare), made on a thread of its own, then the share sheet. */
